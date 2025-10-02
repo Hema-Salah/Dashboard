@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* CSS Variables for consistent theming */
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --info: #4895ef;
+            --warning: #f72585;
+            --danger: #e63946;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-400: #ced4da;
+            --gray-500: #adb5bd;
+            --gray-600: #6c757d;
+            --gray-700: #495057;
+            --gray-800: #343a40;
+            --gray-900: #212529;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--gray-800);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 20px;
+        }
+
+        .login-form {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            max-width: 400px;
+            transition: transform 0.3s ease;
+        }
+
+        .login-form:hover {
+            transform: translateY(-5px);
+        }
+
+        .login-title {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        /* Dashboard Styles */
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+            display: none; /* Hidden by default until login */
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .menu-item {
+            padding: 0.85rem 1.5rem;
+            display: flex;
+            align-items: center;
+            transition: var(--transition);
+            cursor: pointer;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .menu-item.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+        }
+
+        .menu-item i {
+            margin-right: 12px;
+            font-size: 1.1rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: var(--transition);
+        }
+
+        /* Header */
+        .header {
+            height: var(--header-height);
+            background-color: white;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background-color: var(--gray-100);
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            width: 300px;
+            transition: var(--transition);
+            margin: 0 auto;
+        }
+
+        .search-bar:focus-within {
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .search-bar input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            margin-left: 8px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 10px;
+            border: 2px solid var(--primary);
+            transition: var(--transition);
+        }
+
+        .user-profile img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .notification-badge {
+            position: relative;
+            margin-right: 20px;
+            font-size: 1.2rem;
+            color: var(--gray-600);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .notification-badge:hover {
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Content Area */
+        .content {
+            padding: 2rem;
+        }
+
+        .page-title {
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            color: white;
+        }
+
+        .icon-blue {
+            background: linear-gradient(to right, var(--primary), var(--info));
+        }
+
+        .icon-green {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+        }
+
+        .icon-orange {
+            background: linear-gradient(to right, #ff9a3c, #ff6b6b);
+        }
+
+        .icon-purple {
+            background: linear-gradient(to right, #9b59b6, #8e44ad);
+        }
+
+        .stat-info h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-info p {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+
+        /* Charts Section */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+
+        .chart-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .chart-actions {
+            color: var(--gray-500);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Recent Orders */
+        .recent-orders {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+            transition: var(--transition);
+        }
+
+        .recent-orders:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--gray-600);
+        }
+
+        .status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-delivered {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: #27ae60;
+        }
+
+        .status-pending {
+            background-color: rgba(241, 196, 15, 0.2);
+            color: #f39c12;
+        }
+
+        .status-canceled {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+
+        /* Top Products */
+        .top-products {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+
+        .top-products:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .product-item:hover {
+            background-color: var(--gray-100);
+            border-radius: var(--border-radius);
+            padding: 0.5rem;
+            transform: translateX(5px);
+        }
+
+        .product-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .product-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+            margin-right: 1rem;
+            border: 1px solid var(--gray-200);
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-name {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .product-category {
+            color: var(--gray-600);
+            font-size: 0.8rem;
+        }
+
+        .product-sales {
+            font-weight: 600;
+        }
+
+        /* Notification Panel */
+        .notification-panel {
+            position: fixed;
+            top: var(--header-height);
+            right: -350px;
+            width: 320px;
+            height: calc(100vh - var(--header-height));
+            background-color: white;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            transition: right 0.3s ease;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .notification-panel.active {
+            right: 0;
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .notification-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .close-notifications {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--gray-600);
+        }
+
+        .notification-item {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            background-color: var(--gray-100);
+            margin-bottom: 1rem;
+            transition: var(--transition);
+        }
+
+        .notification-item:hover {
+            background-color: var(--gray-200);
+        }
+
+        .notification-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .notification-text {
+            margin-bottom: 0.5rem;
+        }
+
+        .notification-time {
+            font-size: 0.8rem;
+            color: var(--gray-600);
+        }
+
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray-700);
+            cursor: pointer;
+            margin-right: 1rem;
+        }
+
+        /* Search Results */
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-top: 10px;
+            z-index: 100;
+            display: none;
+        }
+
+        .search-result-item {
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--gray-200);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-result-item:hover {
+            background-color: var(--gray-100);
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-result-item img {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 70px;
+                overflow: visible;
+            }
+            
+            .sidebar-header h2, .menu-item span {
+                display: none;
+            }
+            
+            .sidebar-header {
+                justify-content: center;
+                padding: 1rem 0.5rem;
+            }
+            
+            .menu-item {
+                justify-content: center;
+                padding: 1rem;
+            }
+            
+            .menu-item i {
+                margin-right: 0;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+            }
+            
+            .search-bar {
+                width: 200px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+            
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .header {
+                padding: 0 1rem;
+            }
+            
+            .search-bar {
+                width: 150px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .content {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .user-name {
+                display: none;
+            }
+            
+            .search-bar {
+                width: 120px;
+            }
+            
+            .notification-panel {
+                width: 100%;
+                right: -100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+        <div class="login-form">
+            <h2 class="login-title">ShopDash Login</h2>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter your username">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password">
+            </div>
+            <button class="login-btn" id="loginBtn">Login to Dashboard</button>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard" id="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-shopping-cart"></i>
+                <h2>ShopDash</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-item active" data-section="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </li>
+                <li class="menu-item" data-section="products">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span>Products</span>
+                </li>
+                <li class="menu-item" data-section="customers">
+                    <i class="fas fa-users"></i>
+                    <span>Customers</span>
+                </li>
+                <li class="menu-item" data-section="orders">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Orders</span>
+                </li>
+                <li class="menu-item" data-section="analytics">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Analytics</span>
+                </li>
+                <li class="menu-item" data-section="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search products...">
+                    <div class="search-results" id="searchResults"></div>
+                </div>
+                <div class="user-profile">
+                    <div class="notification-badge" id="notificationBtn">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">3</span>
+                    </div>
+                    <img src="https://i.postimg.cc/PfQ132PV/photo-2025-09-26-22-41-33-2.jpg" alt="User Profile">
+                    <span class="user-name">ibrahim salah</span>
+                </div>
+            </header>
+
+            <!-- Notification Panel -->
+            <div class="notification-panel" id="notificationPanel">
+                <div class="notification-header">
+                    <h3 class="notification-title">Notifications</h3>
+                    <button class="close-notifications" id="closeNotifications">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="notification-list">
+                    <div class="notification-item">
+                        <div class="notification-text">طلب جديد #ORD-0216 تم تقديمه</div>
+                        <div class="notification-time">منذ 5 دقائق</div>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-text">المنتج "سماعات لاسلكية" على وشك النفاد</div>
+                        <div class="notification-time">منذ ساعة</div>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-text">تقرير المبيعات الأسبوعي جاهز للمراجعة</div>
+                        <div class="notification-time">منذ ساعتين</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content">
+                <h1 class="page-title" id="pageTitle">Dashboard</h1>
+
+                <!-- Dynamic Content Area -->
+                <div id="dynamicContent">
+                    <!-- Default Dashboard Content -->
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon icon-blue">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>$24,820</h3>
+                                <p>إجمالي الإيرادات</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon icon-green">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>1,284</h3>
+                                <p>إجمالي الطلبات</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon icon-orange">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>3,542</h3>
+                                <p>إجمالي العملاء</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon icon-purple">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>2,415</h3>
+                                <p>إجمالي المنتجات</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="charts-row">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3 class="chart-title">نظرة عامة على الإيرادات</h3>
+                                <div class="chart-actions">
+                                    <i class="fas fa-ellipsis-h"></i>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3 class="chart-title">توزيع المبيعات</h3>
+                                <div class="chart-actions">
+                                    <i class="fas fa-ellipsis-h"></i>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="salesChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Orders -->
+                    <div class="recent-orders">
+                        <div class="chart-header">
+                            <h3 class="chart-title">الطلبات الحديثة</h3>
+                            <div class="chart-actions">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>رقم الطلب</th>
+                                        <th>العميل</th>
+                                        <th>التاريخ</th>
+                                        <th>المبلغ</th>
+                                        <th>الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>#ORD-0215</td>
+                                        <td>أحمد محمد</td>
+                                        <td>12 يوليو, 2023</td>
+                                        <td>$235.89</td>
+                                        <td><span class="status status-delivered">تم التوصيل</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>#ORD-0214</td>
+                                        <td>فاطمة علي</td>
+                                        <td>11 يوليو, 2023</td>
+                                        <td>$478.32</td>
+                                        <td><span class="status status-pending">قيد الانتظار</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>#ORD-0213</td>
+                                        <td>خالد عبدالله</td>
+                                        <td>10 يوليو, 2023</td>
+                                        <td>$124.97</td>
+                                        <td><span class="status status-delivered">تم التوصيل</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>#ORD-0212</td>
+                                        <td>سارة أحمد</td>
+                                        <td>09 يوليو, 2023</td>
+                                        <td>$358.24</td>
+                                        <td><span class="status status-canceled">ملغي</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>#ORD-0211</td>
+                                        <td>محمد حسن</td>
+                                        <td>08 يوليو, 2023</td>
+                                        <td>$532.19</td>
+                                        <td><span class="status status-delivered">تم التوصيل</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Top Products -->
+                    <div class="top-products">
+                        <div class="chart-header">
+                            <h3 class="chart-title">المنتجات الأكثر مبيعاً</h3>
+                            <div class="chart-actions">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </div>
+                        </div>
+                        <div class="product-list">
+                            <div class="product-item">
+                                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="سماعات لاسلكية" class="product-img">
+                                <div class="product-info">
+                                    <div class="product-name">سماعات لاسلكية</div>
+                                    <div class="product-category">إلكترونيات</div>
+                                </div>
+                                <div class="product-sales">452 مبيع</div>
+                            </div>
+                            <div class="product-item">
+                                <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="أحذية رياضية" class="product-img">
+                                <div class="product-info">
+                                    <div class="product-name">أحذية رياضية</div>
+                                    <div class="product-category">رياضة</div>
+                                </div>
+                                <div class="product-sales">387 مبيع</div>
+                            </div>
+                            <div class="product-item">
+                                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="ساعة ذكية" class="product-img">
+                                <div class="product-info">
+                                    <div class="product-name">ساعة ذكية</div>
+                                    <div class="product-category">إلكترونيات</div>
+                                </div>
+                                <div class="product-sales">321 مبيع</div>
+                            </div>
+                            <div class="product-item">
+                                <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="حقيبة ظهر" class="product-img">
+                                <div class="product-info">
+                                    <div class="product-name">حقيبة ظهر</div>
+                                    <div class="product-category">سفر</div>
+                                </div>
+                                <div class="product-sales">298 مبيع</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Sample product data for search
+        const products = [
+            { id: 1, name: "سماعات لاسلكية", category: "إلكترونيات", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", price: "$79.99", sales: 452 },
+            { id: 2, name: "أحذية رياضية", category: "رياضة", image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", price: "$89.99", sales: 387 },
+            { id: 3, name: "ساعة ذكية", category: "إلكترونيات", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", price: "$199.99", sales: 321 },
+            { id: 4, name: "حقيبة ظهر", category: "سفر", image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", price: "$49.99", sales: 298 },
+            { id: 5, name: "هاتف ذكي", category: "إلكترونيات", image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", price: "$599.99", sales: 215 },
+            { id: 6, name: "لابتوب", category: "إلكترونيات", image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", price: "$899.99", sales: 187 },
+            { id: 7, name: "كاميرا رقمية", category: "إلكترونيات", image: "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", price: "$449.99", sales: 142 },
+            { id: 8, name: "نظارة شمسية", category: "أزياء", image: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", price: "$29.99", sales: 276 }
+        ];
+
+        // Login functionality
+        document.getElementById('loginBtn').addEventListener('click', function() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username && password) {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'flex';
+                
+                // Initialize charts after login
+                initializeCharts();
+            } else {
+                alert('Please enter both username and password');
+            }
+        });
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const resultsContainer = document.getElementById('searchResults');
+            
+            if (searchTerm.length > 0) {
+                const filteredProducts = products.filter(product => 
+                    product.name.toLowerCase().includes(searchTerm) || 
+                    product.category.toLowerCase().includes(searchTerm)
+                );
+                
+                if (filteredProducts.length > 0) {
+                    let resultsHTML = '';
+                    filteredProducts.forEach(product => {
+                        resultsHTML += `
+                            <div class="search-result-item" data-product-id="${product.id}">
+                                <img src="${product.image}" alt="${product.name}">
+                                <div>
+                                    <div style="font-weight: 500;">${product.name}</div>
+                                    <div style="font-size: 0.8rem; color: var(--gray-600);">${product.category} - ${product.price}</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    resultsContainer.innerHTML = resultsHTML;
+                    resultsContainer.style.display = 'block';
+                } else {
+                    resultsContainer.innerHTML = '<div class="search-result-item">No products found</div>';
+                    resultsContainer.style.display = 'block';
+                }
+            } else {
+                resultsContainer.style.display = 'none';
+            }
+        });
+
+        // Close search results when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.search-bar')) {
+                document.getElementById('searchResults').style.display = 'none';
+            }
+        });
+
+        // Product click handler
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.search-result-item')) {
+                const productId = e.target.closest('.search-result-item').getAttribute('data-product-id');
+                const product = products.find(p => p.id == productId);
+                alert(`Viewing details for: ${product.name}\nPrice: ${product.price}\nCategory: ${product.category}`);
+                document.getElementById('searchInput').value = '';
+                document.getElementById('searchResults').style.display = 'none';
+            }
+        });
+
+        // Initialize charts
+        function initializeCharts() {
+            // Revenue Chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            const revenueChart = new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو'],
+                    datasets: [{
+                        label: 'الإيرادات',
+                        data: [18500, 21200, 19800, 22400, 19600, 23500, 24820],
+                        borderColor: '#4361ee',
+                        backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Sales Distribution Chart
+            const salesCtx = document.getElementById('salesChart').getContext('2d');
+            const salesChart = new Chart(salesCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['إلكترونيات', 'أزياء', 'منزل', 'رياضة'],
+                    datasets: [{
+                        data: [35, 25, 20, 20],
+                        backgroundColor: [
+                            '#4361ee',
+                            '#4cc9f0',
+                            '#f72585',
+                            '#3f37c9'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Sidebar navigation
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // Remove active class from all items
+                document.querySelectorAll('.menu-item').forEach(i => {
+                    i.classList.remove('active');
+                });
+                
+                // Add active class to clicked item
+                this.classList.add('active');
+                
+                // Get section name
+                const section = this.getAttribute('data-section');
+                
+                // Update page title
+                document.getElementById('pageTitle').textContent = this.querySelector('span').textContent;
+                
+                // Simulate loading data for the section
+                simulateSectionLoad(section);
+            });
+        });
+
+        // Simulate loading data for different sections
+        function simulateSectionLoad(section) {
+            const contentArea = document.getElementById('dynamicContent');
+            
+            // Show loading indicator
+            contentArea.innerHTML = '<div style="text-align: center; padding: 2rem;"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading data...</p></div>';
+            
+            // Simulate API call delay
+            setTimeout(() => {
+                let content = '';
+                
+                switch(section) {
+                    case 'dashboard':
+                        content = `
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-blue">
+                                        <i class="fas fa-dollar-sign"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>$24,820</h3>
+                                        <p>إجمالي الإيرادات</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-green">
+                                        <i class="fas fa-shopping-cart"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>1,284</h3>
+                                        <p>إجمالي الطلبات</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-orange">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>3,542</h3>
+                                        <p>إجمالي العملاء</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-purple">
+                                        <i class="fas fa-box"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>2,415</h3>
+                                        <p>إجمالي المنتجات</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="charts-row">
+                                <div class="chart-card">
+                                    <div class="chart-header">
+                                        <h3 class="chart-title">نظرة عامة على الإيرادات</h3>
+                                        <div class="chart-actions">
+                                            <i class="fas fa-ellipsis-h"></i>
+                                        </div>
+                                    </div>
+                                    <div class="chart-container">
+                                        <canvas id="revenueChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="chart-card">
+                                    <div class="chart-header">
+                                        <h3 class="chart-title">توزيع المبيعات</h3>
+                                        <div class="chart-actions">
+                                            <i class="fas fa-ellipsis-h"></i>
+                                        </div>
+                                    </div>
+                                    <div class="chart-container">
+                                        <canvas id="salesChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="recent-orders">
+                                <div class="chart-header">
+                                    <h3 class="chart-title">الطلبات الحديثة</h3>
+                                    <div class="chart-actions">
+                                        <i class="fas fa-ellipsis-h"></i>
+                                    </div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>رقم الطلب</th>
+                                                <th>العميل</th>
+                                                <th>التاريخ</th>
+                                                <th>المبلغ</th>
+                                                <th>الحالة</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>#ORD-0215</td>
+                                                <td>أحمد محمد</td>
+                                                <td>12 يوليو, 2023</td>
+                                                <td>$235.89</td>
+                                                <td><span class="status status-delivered">تم التوصيل</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>#ORD-0214</td>
+                                                <td>فاطمة علي</td>
+                                                <td>11 يوليو, 2023</td>
+                                                <td>$478.32</td>
+                                                <td><span class="status status-pending">قيد الانتظار</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>#ORD-0213</td>
+                                                <td>خالد عبدالله</td>
+                                                <td>10 يوليو, 2023</td>
+                                                <td>$124.97</td>
+                                                <td><span class="status status-delivered">تم التوصيل</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>#ORD-0212</td>
+                                                <td>سارة أحمد</td>
+                                                <td>09 يوليو, 2023</td>
+                                                <td>$358.24</td>
+                                                <td><span class="status status-canceled">ملغي</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>#ORD-0211</td>
+                                                <td>محمد حسن</td>
+                                                <td>08 يوليو, 2023</td>
+                                                <td>$532.19</td>
+                                                <td><span class="status status-delivered">تم التوصيل</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="top-products">
+                                <div class="chart-header">
+                                    <h3 class="chart-title">المنتجات الأكثر مبيعاً</h3>
+                                    <div class="chart-actions">
+                                        <i class="fas fa-ellipsis-h"></i>
+                                    </div>
+                                </div>
+                                <div class="product-list">
+                                    ${products.slice(0, 4).map(product => `
+                                        <div class="product-item">
+                                            <img src="${product.image}" alt="${product.name}" class="product-img">
+                                            <div class="product-info">
+                                                <div class="product-name">${product.name}</div>
+                                                <div class="product-category">${product.category}</div>
+                                            </div>
+                                            <div class="product-sales">${product.sales} مبيع</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                        break;
+                    case 'products':
+                        content = `
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-purple">
+                                        <i class="fas fa-box"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>2,415</h3>
+                                        <p>إجمالي المنتجات</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-green">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>2,189</h3>
+                                        <p>منتجات نشطة</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-orange">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>47</h3>
+                                        <p>منخفضة المخزون</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-blue">
+                                        <i class="fas fa-tags"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>12</h3>
+                                        <p>فئات</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-card" style="margin-bottom: 2rem;">
+                                <div class="chart-header">
+                                    <h3 class="chart-title">فئات المنتجات</h3>
+                                    <div class="chart-actions">
+                                        <i class="fas fa-ellipsis-h"></i>
+                                    </div>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="categoryChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="recent-orders">
+                                <div class="chart-header">
+                                    <h3 class="chart-title">المنتجات المضافة حديثاً</h3>
+                                    <div class="chart-actions">
+                                        <button class="login-btn" style="padding: 0.5rem 1rem; width: auto;">إضافة منتج جديد</button>
+                                    </div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>رقم المنتج</th>
+                                                <th>الاسم</th>
+                                                <th>الفئة</th>
+                                                <th>السعر</th>
+                                                <th>المخزون</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${products.map(product => `
+                                                <tr>
+                                                    <td>#PROD-0${product.id}${product.id}</td>
+                                                    <td>${product.name}</td>
+                                                    <td>${product.category}</td>
+                                                    <td>${product.price}</td>
+                                                    <td>${Math.floor(Math.random() * 200) + 50}</td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                    case 'customers':
+                        content = `
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-orange">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>3,542</h3>
+                                        <p>إجمالي العملاء</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-green">
+                                        <i class="fas fa-user-plus"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>127</h3>
+                                        <p>جدد هذا الشهر</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-blue">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>24</h3>
+                                        <p>دولة</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-purple">
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>892</h3>
+                                        <p>عملاء VIP</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="charts-row">
+                                <div class="chart-card">
+                                    <div class="chart-header">
+                                        <h3 class="chart-title">نمو العملاء</h3>
+                                        <div class="chart-actions">
+                                            <i class="fas fa-ellipsis-h"></i>
+                                        </div>
+                                    </div>
+                                    <div class="chart-container">
+                                        <canvas id="customerChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="chart-card">
+                                    <div class="chart-header">
+                                        <h3 class="chart-title">مواقع العملاء</h3>
+                                        <div class="chart-actions">
+                                            <i class="fas fa-ellipsis-h"></i>
+                                        </div>
+                                    </div>
+                                    <div class="chart-container">
+                                        <canvas id="locationChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="recent-orders">
+                                <div class="chart-header">
+                                    <h3 class="chart-title">نشاط العملاء الحديث</h3>
+                                    <div class="chart-actions">
+                                        <i class="fas fa-ellipsis-h"></i>
+                                    </div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>رقم العميل</th>
+                                                <th>الاسم</th>
+                                                <th>البريد الإلكتروني</th>
+                                                <th>آخر شراء</th>
+                                                <th>إجمالي الإنفاق</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>#CUST-5214</td>
+                                                <td>أحمد محمد</td>
+                                                <td>ahmed.mohamed@example.com</td>
+                                                <td>12 يوليو, 2023</td>
+                                                <td>$1,245.89</td>
+                                            </tr>
+                                            <tr>
+                                                <td>#CUST-5213</td>
+                                                <td>فاطمة علي</td>
+                                                <td>fatima.ali@example.com</td>
+                                                <td>11 يوليو, 2023</td>
+                                                <td>$3,478.32</td>
+                                            </tr>
+                                            <tr>
+                                                <td>#CUST-5212</td>
+                                                <td>خالد عبدالله</td>
+                                                <td>khalid.abdullah@example.com</td>
+                                                <td>10 يوليو, 2023</td>
+                                                <td>$824.97</td>
+                                            </tr>
+                                            <tr>
+                                                <td>#CUST-5211</td>
+                                                <td>سارة أحمد</td>
+                                                <td>sara.ahmed@example.com</td>
+                                                <td>09 يوليو, 2023</td>
+                                                <td>$2,158.24</td>
+                                            </tr>
+                                            <tr>
+                                                <td>#CUST-5210</td>
+                                                <td>محمد حسن</td>
+                                                <td>mohamed.hassan@example.com</td>
+                                                <td>08 يوليو, 2023</td>
+                                                <td>$4,532.19</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                    case 'orders':
+                        content = `
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-green">
+                                        <i class="fas fa-shopping-cart"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>1,284</h3>
+                                        <p>إجمالي الطلبات</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-blue">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>47</h3>
+                                        <p>طلبات معلقة</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-orange">
+                                        <i class="fas fa-truck"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>892</h3>
+                                        <p>طلبات شُحنت</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-purple">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>1,105</h3>
+                                        <p>طلبات مُسلمة</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-card" style="margin-bottom: 2rem;">
+                                <div class="chart-header">
+                                    <h3 class="chart-title">توزيع حالة الطلبات</h3>
+                                    <div class="chart-actions">
+                                        <i class="fas fa-ellipsis-h"></i>
+                                    </div>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="orderChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="recent-orders">
+                                <div class="chart-header">
+                                    <h3 class="chart-title">الطلبات الحديثة</h3>
+                                    <div class="chart-actions">
+                                        <button class="login-btn" style="padding: 0.5rem 1rem; width: auto;">تصدير الطلبات</button>
+                                    </div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>رقم الطلب</th>
+                                                <th>العميل</th>
+                                                <th>التاريخ</th>
+                                                <th>المبلغ</th>
+                                                <th>الحالة</th>
+                                                <th>الإجراء</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>#ORD-0216</td>
+                                                <td>ليلى أحمد</td>
+                                                <td>13 يوليو, 2023</td>
+                                                <td>$189.99</td>
+                                                <td><span class="status status-pending">قيد الانتظار</span></td>
+                                                <td><button class="login-btn" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">عرض</button></td>
+                                            </tr>
+                                            <tr>
+                                                <td>#ORD-0215</td>
+                                                <td>أحمد محمد</td>
+                                                <td>12 يوليو, 2023</td>
+                                                <td>$235.89</td>
+                                                <td><span class="status status-delivered">تم التوصيل</span></td>
+                                                <td><button class="login-btn" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">عرض</button></td>
+                                            </tr>
+                                            <tr>
+                                                <td>#ORD-0214</td>
+                                                <td>فاطمة علي</td>
+                                                <td>11 يوليو, 2023</td>
+                                                <td>$478.32</td>
+                                                <td><span class="status status-pending">قيد الانتظار</span></td>
+                                                <td><button class="login-btn" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">عرض</button></td>
+                                            </tr>
+                                            <tr>
+                                                <td>#ORD-0213</td>
+                                                <td>خالد عبدالله</td>
+                                                <td>10 يوليو, 2023</td>
+                                                <td>$124.97</td>
+                                                <td><span class="status status-delivered">تم التوصيل</span></td>
+                                                <td><button class="login-btn" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">عرض</button></td>
+                                            </tr>
+                                            <tr>
+                                                <td>#ORD-0212</td>
+                                                <td>سارة أحمد</td>
+                                                <td>09 يوليو, 2023</td>
+                                                <td>$358.24</td>
+                                                <td><span class="status status-canceled">ملغي</span></td>
+                                                <td><button class="login-btn" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">عرض</button></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                    case 'analytics':
+                        content = `
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-blue">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>24.8%</h3>
+                                        <p>معدل التحويل</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-green">
+                                        <i class="fas fa-shopping-basket"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>$124.50</h3>
+                                        <p>متوسط قيمة الطلب</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-orange">
+                                        <i class="fas fa-redo"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>18.3%</h3>
+                                        <p>عملاء متكررون</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon icon-purple">
+                                        <i class="fas fa-mobile-alt"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>64.7%</h3>
+                                        <p>حركة الجوال</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="charts-row">
+                                <div class="chart-card">
+                                    <div class="chart-header">
+                                        <h3 class="chart-title">أداء المبيعات</h3>
+                                        <div class="chart-actions">
+                                            <i class="fas fa-ellipsis-h"></i>
+                                        </div>
+                                    </div>
+                                    <div class="chart-container">
+                                        <canvas id="performanceChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="chart-card">
+                                    <div class="chart-header">
+                                        <h3 class="chart-title">مصادر الزيارات</h3>
+                                        <div class="chart-actions">
+                                            <i class="fas fa-ellipsis-h"></i>
+                                        </div>
+                                    </div>
+                                    <div class="chart-container">
+                                        <canvas id="trafficChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="recent-orders">
+                                <div class="chart-header">
+                                    <h3 class="chart-title">المقاييس الرئيسية</h3>
+                                    <div class="chart-actions">
+                                        <button class="login-btn" style="padding: 0.5rem 1rem; width: auto;">توليد تقرير</button>
+                                    </div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>المقياس</th>
+                                                <th>الحالي</th>
+                                                <th>السابق</th>
+                                                <th>التغيير</th>
+                                                <th>الاتجاه</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>الإيرادات</td>
+                                                <td>$24,820</td>
+                                                <td>$22,150</td>
+                                                <td>+12.1%</td>
+                                                <td><i class="fas fa-arrow-up" style="color: green;"></i></td>
+                                            </tr>
+                                            <tr>
+                                                <td>الطلبات</td>
+                                                <td>1,284</td>
+                                                <td>1,156</td>
+                                                <td>+11.1%</td>
+                                                <td><i class="fas fa-arrow-up" style="color: green;"></i></td>
+                                            </tr>
+                                            <tr>
+                                                <td>العملاء</td>
+                                                <td>3,542</td>
+                                                <td>3,289</td>
+                                                <td>+7.7%</td>
+                                                <td><i class="fas fa-arrow-up" style="color: green;"></i></td>
+                                            </tr>
+                                            <tr>
+                                                <td>معدل التحويل</td>
+                                                <td>24.8%</td>
+                                                <td>23.2%</td>
+                                                <td>+6.9%</td>
+                                                <td><i class="fas fa-arrow-up" style="color: green;"></i></td>
+                                            </tr>
+                                            <tr>
+                                                <td>متوسط قيمة الطلب</td>
+                                                <td>$124.50</td>
+                                                <td>$118.75</td>
+                                                <td>+4.8%</td>
+                                                <td><i class="fas fa-arrow-up" style="color: green;"></i></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                    case 'settings':
+                        content = `
+                            <div class="chart-card" style="margin-bottom: 2rem;">
+                                <div class="chart-header">
+                                    <h3 class="chart-title">إعدادات المتجر</h3>
+                                    <div class="chart-actions">
+                                        <button class="login-btn" style="padding: 0.5rem 1rem; width: auto;">حفظ التغييرات</button>
+                                    </div>
+                                </div>
+                                <div style="padding: 1rem 0;">
+                                    <div class="form-group">
+                                        <label for="storeName">اسم المتجر</label>
+                                        <input type="text" id="storeName" value="ShopDash" placeholder="أدخل اسم المتجر">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="storeEmail">بريد المتجر</label>
+                                        <input type="email" id="storeEmail" value="contact@shopdash.com" placeholder="أدخل بريد المتجر">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="storeCurrency">العملة</label>
+                                        <select id="storeCurrency" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--gray-300); border-radius: var(--border-radius);">
+                                            <option value="USD" selected>دولار أمريكي (USD)</option>
+                                            <option value="EUR">يورو (EUR)</option>
+                                            <option value="GBP">جنيه إسترليني (GBP)</option>
+                                            <option value="JPY">ين ياباني (JPY)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="timezone">المنطقة الزمنية</label>
+                                        <select id="timezone" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--gray-300); border-radius: var(--border-radius);">
+                                            <option value="EST" selected>توقيت شرق أمريكا (EST)</option>
+                                            <option value="PST">توقيت المحيط الهادي (PST)</option>
+                                            <option value="CST">توقيت وسط أمريكا (CST)</option>
+                                            <option value="GMT">توقيت غرينتش (GMT)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="charts-row">
+                                <div class="chart-card">
+                                    <div class="chart-header">
+                                        <h3 class="chart-title">إعدادات الإشعارات</h3>
+                                    </div>
+                                    <div style="padding: 1rem 0;">
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                            <span>إشعارات البريد الإلكتروني</span>
+                                            <label class="switch">
+                                                <input type="checkbox" checked>
+                                                <span class="slider round"></span>
+                                            </label>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                            <span>إشعارات SMS</span>
+                                            <label class="switch">
+                                                <input type="checkbox">
+                                                <span class="slider round"></span>
+                                            </label>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                            <span>تنبيهات المخزون المنخفض</span>
+                                            <label class="switch">
+                                                <input type="checkbox" checked>
+                                                <span class="slider round"></span>
+                                            </label>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                                            <span>تحديثات الطلبات</span>
+                                            <label class="switch">
+                                                <input type="checkbox" checked>
+                                                <span class="slider round"></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="chart-card">
+                                    <div class="chart-header">
+                                        <h3 class="chart-title">إعدادات الأمان</h3>
+                                    </div>
+                                    <div style="padding: 1rem 0;">
+                                        <div style="margin-bottom: 1.5rem;">
+                                            <button class="login-btn" style="padding: 0.75rem; width: 100%; margin-bottom: 0.5rem;">تغيير كلمة المرور</button>
+                                            <button class="login-btn" style="padding: 0.75rem; width: 100%; background: var(--gray-600);">المصادقة الثنائية</button>
+                                        </div>
+                                        <div>
+                                            <h4 style="margin-bottom: 0.5rem;">نشاط تسجيل الدخول</h4>
+                                            <p style="font-size: 0.9rem; color: var(--gray-600);">آخر تسجيل دخول: اليوم, 09:24 ص من Chrome على Windows</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <style>
+                                .switch {
+                                    position: relative;
+                                    display: inline-block;
+                                    width: 50px;
+                                    height: 24px;
+                                }
+                                
+                                .switch input {
+                                    opacity: 0;
+                                    width: 0;
+                                    height: 0;
+                                }
+                                
+                                .slider {
+                                    position: absolute;
+                                    cursor: pointer;
+                                    top: 0;
+                                    left: 0;
+                                    right: 0;
+                                    bottom: 0;
+                                    background-color: #ccc;
+                                    transition: .4s;
+                                    border-radius: 24px;
+                                }
+                                
+                                .slider:before {
+                                    position: absolute;
+                                    content: "";
+                                    height: 16px;
+                                    width: 16px;
+                                    left: 4px;
+                                    bottom: 4px;
+                                    background-color: white;
+                                    transition: .4s;
+                                    border-radius: 50%;
+                                }
+                                
+                                input:checked + .slider {
+                                    background-color: var(--primary);
+                                }
+                                
+                                input:checked + .slider:before {
+                                    transform: translateX(26px);
+                                }
+                            </style>
+                        `;
+                        break;
+                }
+                
+                contentArea.innerHTML = content;
+                
+                // Reinitialize charts if needed
+                if (section === 'dashboard') {
+                    initializeCharts();
+                } else if (section === 'products') {
+                    initializeCategoryChart();
+                } else if (section === 'customers') {
+                    initializeCustomerCharts();
+                } else if (section === 'orders') {
+                    initializeOrderChart();
+                } else if (section === 'analytics') {
+                    initializeAnalyticsCharts();
+                }
+            }, 800); // Simulate loading delay
+        }
+
+        // Initialize additional charts
+        function initializeCategoryChart() {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['إلكترونيات', 'أزياء', 'منزل', 'رياضة', 'سفر', 'كتب'],
+                    datasets: [{
+                        label: 'عدد المنتجات',
+                        data: [35, 25, 20, 15, 10, 5],
+                        backgroundColor: [
+                            '#4361ee', '#4cc9f0', '#f72585', '#3f37c9', '#2ecc71', '#ff9a3c'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeCustomerCharts() {
+            // Customer Growth Chart
+            const customerCtx = document.getElementById('customerChart').getContext('2d');
+            new Chart(customerCtx, {
+                type: 'line',
+                data: {
+                    labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو'],
+                    datasets: [{
+                        label: 'العملاء الجدد',
+                        data: [320, 450, 380, 520, 410, 580, 620],
+                        borderColor: '#4361ee',
+                        backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Customer Locations Chart
+            const locationCtx = document.getElementById('locationChart').getContext('2d');
+            new Chart(locationCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['مصر', 'السعودية', 'الإمارات', 'الكويت', 'قطر', 'أخرى'],
+                    datasets: [{
+                        data: [35, 25, 20, 10, 5, 5],
+                        backgroundColor: [
+                            '#4361ee', '#4cc9f0', '#f72585', '#3f37c9', '#2ecc71', '#ff9a3c'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeOrderChart() {
+            const ctx = document.getElementById('orderChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['مُسلمة', 'قيد الانتظار', 'شُحنت', 'ملغية'],
+                    datasets: [{
+                        data: [65, 15, 10, 10],
+                        backgroundColor: [
+                            '#2ecc71', '#f39c12', '#3498db', '#e74c3c'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeAnalyticsCharts() {
+            // Sales Performance Chart
+            const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+            new Chart(performanceCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو'],
+                    datasets: [{
+                        label: 'المبيعات',
+                        data: [18500, 21200, 19800, 22400, 19600, 23500, 24820],
+                        backgroundColor: '#4361ee',
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Traffic Sources Chart
+            const trafficCtx = document.getElementById('trafficChart').getContext('2d');
+            new Chart(trafficCtx, {
+                type: 'polarArea',
+                data: {
+                    labels: ['بحث مباشر', 'وسائل التواصل', 'البريد الإلكتروني', 'إحالات', 'إعلانات'],
+                    datasets: [{
+                        data: [35, 25, 20, 15, 5],
+                        backgroundColor: [
+                            '#4361ee', '#4cc9f0', '#f72585', '#3f37c9', '#2ecc71'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Notification functionality
+        document.getElementById('notificationBtn').addEventListener('click', function() {
+            document.getElementById('notificationPanel').classList.toggle('active');
+        });
+
+        document.getElementById('closeNotifications').addEventListener('click', function() {
+            document.getElementById('notificationPanel').classList.remove('active');
+        });
+
+        // Mobile menu toggle
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('active');
+        });
+
+        // Make all buttons functional
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('login-btn') || e.target.closest('.login-btn')) {
+                const button = e.target.classList.contains('login-btn') ? e.target : e.target.closest('.login-btn');
+                button.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    button.style.transform = '';
+                }, 150);
+                
+                // Simulate button action
+                if (button.textContent.includes('إضافة')) {
+                    alert('سيتم فتح نموذج إضافة منتج جديد هنا');
+                } else if (button.textContent.includes('تصدير')) {
+                    alert('سيتم تنزيل ملف تصدير الطلبات');
+                } else if (button.textContent.includes('توليد')) {
+                    alert('سيبدأ توليد التقرير هنا');
+                } else if (button.textContent.includes('حفظ')) {
+                    alert('تم حفظ الإعدادات بنجاح');
+                } else if (button.textContent.includes('عرض')) {
+                    alert('سيتم عرض تفاصيل الطلب هنا');
+                } else if (button.textContent.includes('تغيير')) {
+                    alert('سيتم فتح نموذج تغيير كلمة المرور هنا');
+                }
+            }
+        });
+
+        // Add hover effects to interactive elements
+        const interactiveElements = document.querySelectorAll('.stat-card, .chart-card, .recent-orders, .top-products, .product-item');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+                this.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.1)';
+            });
+            
+            el.addEventListener('mouseleave', function() {
+                this.style.transform = '';
+                this.style.boxShadow = '';
+            });
+        });
+    </script>
+</body>
+</html>
